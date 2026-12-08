@@ -21,7 +21,7 @@ export interface PayloadPost {
   } | string | number;
 }
 
-const PAYLOAD_API_URL = process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://trazamapas-back.vercel.app';
+const PAYLOAD_API_URL = process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://admin.trazamapas.com.mx';
 
 export function getImageUrl(image: any): string {
   if (!image) return '/images/04_desfile_personajes_disneyland_california.webp';

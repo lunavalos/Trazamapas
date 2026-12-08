@@ -1,5 +1,5 @@
 export const PAYLOAD_BASE_URL =
-  process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://trazamapas-back.vercel.app';
+  process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://admin.trazamapas.com.mx';
 
 export interface AdminUser {
   id: string | number;

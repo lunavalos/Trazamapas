@@ -18,12 +18,14 @@ const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'https://trazamapas-back.vercel.app',
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'https://admin.trazamapas.com.mx',
   cors: '*',
   csrf: [
     'http://localhost:3000',
     'http://localhost:3001',
-    'https://trazamapas-back.vercel.app',
+    'https://admin.trazamapas.com.mx',
+    'https://trazamapas.com.mx',
+    'https://www.trazamapas.com.mx',
     ...(process.env.NEXT_PUBLIC_SERVER_URL ? [process.env.NEXT_PUBLIC_SERVER_URL] : []),
     ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
   ],

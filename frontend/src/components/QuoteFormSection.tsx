@@ -302,7 +302,7 @@ export default function QuoteFormSection({
 
   useEffect(() => {
     if (!trips || trips.length === 0) {
-      const url = process.env.NEXT_PUBLIC_PAYLOAD_URL || "https://trazamapas-back.vercel.app";
+      const url = process.env.NEXT_PUBLIC_PAYLOAD_URL || "https://admin.trazamapas.com.mx";
       fetch(`${url}/api/trips?depth=2&limit=100`)
         .then(async (res) => {
           if (!res.ok) {

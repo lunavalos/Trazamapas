@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
 const PAYLOAD_URL =
-  process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://trazamapas-back.vercel.app';
+  process.env.NEXT_PUBLIC_PAYLOAD_URL || 'https://admin.trazamapas.com.mx';
 
 const ALLOWED_ROOTS = new Set([
   'users',
