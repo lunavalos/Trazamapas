@@ -301,6 +301,15 @@ export default function QuoteFormSection({
   const [fetchedTrips, setFetchedTrips] = useState<PayloadTrip[]>([]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const viajeParam = params.get("viaje");
+    if (viajeParam) {
+      setFormData((prev) => (prev.service ? prev : { ...prev, service: viajeParam }));
+    }
+  }, []);
+
+  useEffect(() => {
     if (!trips || trips.length === 0) {
       const url = process.env.NEXT_PUBLIC_PAYLOAD_URL || "https://admin.trazamapas.com.mx";
       fetch(`${url}/api/trips?depth=2&limit=100`)

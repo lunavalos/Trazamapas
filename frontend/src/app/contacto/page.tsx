@@ -1,13 +1,20 @@
 import { getTripCategories, getTrips } from '@/lib/payload';
+import { getMegaTravelTrips } from '@/lib/megatravel';
 import ContactClient from './ContactClient';
 
 export const revalidate = 3600;
 
 export default async function ContactoPage() {
-  const [categories, trips] = await Promise.all([
+  const [categories, trips, megaResult] = await Promise.all([
     getTripCategories(),
-    getTrips()
+    getTrips(),
+    getMegaTravelTrips(),
   ]);
-  
-  return <ContactClient categories={categories} trips={trips} />;
+
+  return (
+    <ContactClient
+      categories={categories}
+      trips={[...trips, ...megaResult.trips]}
+    />
+  );
 }
