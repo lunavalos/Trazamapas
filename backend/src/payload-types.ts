@@ -307,7 +307,7 @@ export interface TripCategory {
    * Se generara automaticamente (ej. parques, playas).
    */
   value?: string | null;
-  image: number | Media;
+  image?: (number | null) | Media;
   /**
    * Selecciona el icono que aparecera en el boton del filtro
    */

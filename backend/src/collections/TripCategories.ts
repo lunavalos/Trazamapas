@@ -60,8 +60,8 @@ export const TripCategories: CollectionConfig = {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
-      required: true,
-      label: 'Imagen Principal (Para la pagina de inicio)',
+      required: false,
+      label: 'Imagen Principal (Opcional - Para la pagina de inicio)',
     },
     {
       name: 'iconName',

@@ -96,8 +96,8 @@ export function CatalogsManager({
 
   const handleSaveTripCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tcTitle.trim() || !tcImageId) {
-      onNotify('Ingresa el título y selecciona una imagen para la categoría.', 'error');
+    if (!tcTitle.trim()) {
+      onNotify('Ingresa el título de la categoría.', 'error');
       return;
     }
     setSaving(true);
@@ -105,7 +105,7 @@ export function CatalogsManager({
       title: tcTitle.trim(),
       value: slugifyText(tcValue || tcTitle),
       iconName: tcIcon,
-      image: tcImageId,
+      image: tcImageId || null,
     };
     const res = await cmsFetch(
       tcEditId ? `trip-categories/${tcEditId}` : 'trip-categories',
@@ -251,10 +251,12 @@ export function CatalogsManager({
                   className="flex items-center justify-between gap-[14px] rounded-[16px] border border-[#2C0054]/10 bg-white p-[14px] shadow-xs"
                 >
                   <div className="flex min-w-0 items-center gap-[14px]">
-                    <div className="h-[56px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-[#ece8f1]">
+                    <div className="flex h-[56px] w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#ece8f1]">
                       {imgUrl ? (
                         <img src={imgUrl} alt={cat.title} className="h-full w-full object-cover" />
-                      ) : null}
+                      ) : (
+                        <ImageIcon aria-hidden="true" className="h-[18px] w-[18px] text-[#2C0054]/35" />
+                      )}
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-[#2C0054]">{cat.title}</p>
@@ -359,16 +361,20 @@ export function CatalogsManager({
               </div>
 
               <div>
-                <span className="block text-xs font-semibold text-[#2C0054]">Imagen principal *</span>
-                <div className="mt-[6px] flex items-center gap-[12px]">
-                  <div className="h-[54px] w-[72px] shrink-0 overflow-hidden rounded-[10px] border border-[#2C0054]/12 bg-[#ece8f1]">
+                <span className="block text-xs font-semibold text-[#2C0054]">
+                  Imagen principal (opcional)
+                </span>
+                <div className="mt-[6px] flex flex-wrap items-center gap-[12px]">
+                  <div className="flex h-[54px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#2C0054]/12 bg-[#ece8f1]">
                     {resolveMediaUrl(tcImageId, mediaList) ? (
                       <img
                         src={resolveMediaUrl(tcImageId, mediaList)!}
                         alt="Vista previa"
                         className="h-full w-full object-cover"
                       />
-                    ) : null}
+                    ) : (
+                      <ImageIcon aria-hidden="true" className="h-[18px] w-[18px] text-[#2C0054]/35" />
+                    )}
                   </div>
                   <button
                     type="button"
@@ -384,6 +390,15 @@ export function CatalogsManager({
                     <ImageIcon aria-hidden="true" className="h-[14px] w-[14px]" />
                     {tcImageId ? 'Cambiar imagen' : 'Elegir imagen'}
                   </button>
+                  {tcImageId && (
+                    <button
+                      type="button"
+                      onClick={() => setTcImageId(null)}
+                      className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                    >
+                      Quitar
+                    </button>
+                  )}
                 </div>
               </div>
 
