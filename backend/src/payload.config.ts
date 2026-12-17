@@ -13,6 +13,7 @@ import { TripCategories } from './collections/TripCategories';
 import { TripOperators } from './collections/TripOperators';
 import { Trips } from './collections/Trips';
 import { Documents } from './collections/Documents';
+import { ExchangeRates } from './globals/ExchangeRates';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -37,6 +38,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Categories, Posts, TripCategories, TripOperators, Trips, Documents],
+  globals: [ExchangeRates],
   editor: lexicalEditor({}),
   secret: process.env.PAYLOAD_SECRET || 'trazamapas-payload-secret-key-2026-secure',
   typescript: {

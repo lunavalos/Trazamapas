@@ -7,6 +7,7 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
+  DollarSign,
   ExternalLink,
   FileText,
   FolderKanban,
@@ -41,9 +42,17 @@ import { CatalogsManager } from './CatalogsManager';
 import { MediaManager } from './MediaManager';
 import { DocumentsManager } from './DocumentsManager';
 import { UsersManager } from './UsersManager';
+import { ExchangeRatesManager } from './ExchangeRatesManager';
 import { ConfirmDialog } from './ConfirmDialog';
 
-type Section = 'trips' | 'posts' | 'catalogs' | 'media' | 'documents' | 'users';
+type Section =
+  | 'trips'
+  | 'posts'
+  | 'catalogs'
+  | 'media'
+  | 'documents'
+  | 'exchange-rates'
+  | 'users';
 
 export function AdminDashboard() {
   const tripSearchId = useId();
@@ -298,6 +307,7 @@ export function AdminDashboard() {
     },
     { id: 'media', label: 'Imágenes', count: mediaList.length, Icon: ImageIcon },
     { id: 'documents', label: 'Documentos RNT', count: documents.length, Icon: FileText },
+    { id: 'exchange-rates', label: 'Tipos de Cambio', count: 2, Icon: DollarSign },
     { id: 'users', label: 'Usuarios', count: users.length, Icon: UsersIcon },
   ];
 
@@ -866,7 +876,12 @@ export function AdminDashboard() {
             />
           )}
 
-          {/* SECTION 6: USERS */}
+          {/* SECTION 6: EXCHANGE RATES */}
+          {section === 'exchange-rates' && (
+            <ExchangeRatesManager onNotify={showToast} />
+          )}
+
+          {/* SECTION 7: USERS */}
           {section === 'users' && (
             <UsersManager
               users={users}

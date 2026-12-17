@@ -22,9 +22,12 @@ import {
   Route,
   Sliders,
   ShieldCheck,
+  Ship,
+  DollarSign,
   X
 } from 'lucide-react';
 import { getActiveRntDocument } from '@/lib/payload';
+import type { ExchangeRatesPayload } from '@/lib/exchangeRates';
 
 type DropdownKey = 'viajes' | 'disney' | 'universal' | 'bodas' | null;
 
@@ -37,6 +40,7 @@ export default function Navbar() {
     url: '/images/RNT-trazamapas-2026.pdf',
     vigencia: '2026',
   });
+  const [exchangeRates, setExchangeRates] = useState<ExchangeRatesPayload | null>(null);
 
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const navContainerRef = useRef<HTMLDivElement | null>(null);
@@ -52,6 +56,18 @@ export default function Navbar() {
         });
       }
     });
+  }, []);
+
+  // Load live/configured exchange rates (MEGA Travel & Nefertari)
+  useEffect(() => {
+    fetch('/api/exchange-rates')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: ExchangeRatesPayload | null) => {
+        if (data) setExchangeRates(data);
+      })
+      .catch(() => {
+        // Silently ignore if unavailable
+      });
   }, []);
 
   // Close dropdowns and mobile drawer on route change
@@ -114,6 +130,13 @@ export default function Navbar() {
   const toggleMobileAccordion = (key: string) => {
     setMobileExpanded(prev => prev === key ? null : key);
   };
+
+  const visibleRates = [
+    exchangeRates?.megaTravel,
+    exchangeRates?.nefertari,
+  ].filter((item): item is NonNullable<typeof item> => Boolean(item && item.visible && item.rate !== null));
+
+  const formatRate = (rate: number) => `$${rate.toFixed(2)}`;
 
   return (
     <>
@@ -179,7 +202,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setActiveDropdown(prev => prev === 'viajes' ? null : 'viajes')}
                   aria-expanded={activeDropdown === 'viajes'}
-                  className={`px-3 xl:px-3.5 py-1.5 rounded-[10px] text-xs xl:text-sm font-semibold transition-all duration-150 inline-flex items-center gap-1 cursor-pointer ${activeDropdown === 'viajes' || (pathname.startsWith('/viajes') && !pathname.includes('cruceros'))
+                  className={`px-3 xl:px-3.5 py-1.5 rounded-[10px] text-xs xl:text-sm font-semibold transition-all duration-150 inline-flex items-center gap-1 cursor-pointer ${activeDropdown === 'viajes' || pathname.startsWith('/viajes')
                     ? 'bg-brand-primary text-white'
                     : 'text-cinder hover:bg-brand-primary hover:text-white'
                     }`}
@@ -229,18 +252,7 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* 6. Cruceros */}
-              <Link
-                href="/viajes?categoria=cruceros"
-                className={`px-3 xl:px-3.5 py-1.5 rounded-[10px] text-xs xl:text-sm font-semibold transition-all duration-150 ${pathname.includes('categoria=cruceros')
-                  ? 'bg-brand-primary text-white'
-                  : 'text-cinder hover:bg-brand-primary hover:text-white'
-                  }`}
-              >
-                Cruceros
-              </Link>
-
-              {/* 7. Bodas y Eventos (Mega menu dropdown) */}
+              {/* 6. Bodas y Eventos (Mega menu dropdown) */}
               <div
                 className="relative"
                 onMouseEnter={() => handleMouseEnter('bodas')}
@@ -288,34 +300,108 @@ export default function Navbar() {
               </button>
             </nav>
 
-            {/* Right End: "Cotizar Viaje" button */}
-            <motion.a
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              href="https://wa.me/528443409914?text=Hola,%20quisiera%20cotizar%20un%20viaje"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden lg:inline-flex items-center justify-center px-5 py-2 rounded-[10px] bg-brand-primary text-white font-semibold hover:bg-[#3d0075] transition-all duration-150 text-xs xl:text-sm shadow-sm shrink-0"
-            >
-              Cotizar Viaje
-            </motion.a>
+            {/* Right End: Exchange Rates Pill + "Cotizar Viaje" button */}
+            <div className="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
+              {visibleRates.length > 0 && (
+                <div className="relative group/tc">
+                  <div
+                    tabIndex={0}
+                    aria-label="Tipo de cambio del día"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] bg-[#f7f5f8] border border-[#2C0054]/15 text-[#2C0054] cursor-default select-none"
+                  >
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#2C0054] text-[#F4B92A] shrink-0">
+                      <DollarSign className="w-3 h-3" />
+                    </span>
+                    <div className="flex items-center gap-2 text-[11px] xl:text-xs font-bold tabular-nums leading-none">
+                      {visibleRates.map((item, idx) => (
+                        <span key={item.key} className="inline-flex items-center gap-1">
+                          {idx > 0 && (
+                            <span className="text-[#2C0054]/25 font-normal mr-1">|</span>
+                          )}
+                          <span className="text-[#2C0054]/65 font-semibold uppercase text-[10px] xl:hidden">
+                            {item.key === 'megatravel' ? 'MT' : 'NF'}
+                          </span>
+                          <span className="hidden xl:inline text-[#2C0054]/70 font-semibold text-[11px]">
+                            {item.shortLabel}
+                          </span>
+                          <span className="text-[#2C0054]">{formatRate(item.rate!)}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
 
-            {/* Mobile/Tablet Hamburger Icon */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden w-9 h-9 rounded-[10px] border border-mist-border text-cinder flex items-center justify-center hover:bg-surface-lift transition cursor-pointer"
-              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            >
-              {mobileMenuOpen ? (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                  {/* Hover/Focus Detail Popover */}
+                  <div className="pointer-events-none opacity-0 translate-y-1 group-hover/tc:opacity-100 group-hover/tc:translate-y-0 group-focus-within/tc:opacity-100 group-focus-within/tc:translate-y-0 transition-all duration-150 absolute right-0 top-[calc(100%+8px)] w-[240px] rounded-[14px] bg-[#2C0054] text-white p-3.5 shadow-xl border border-[#F4B92A]/30 z-50">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#F4B92A] mb-2">
+                      Tipo de Cambio (USD → MXN)
+                    </p>
+                    <div className="space-y-1.5">
+                      {visibleRates.map((item) => (
+                        <div
+                          key={item.key}
+                          className="flex items-center justify-between text-xs"
+                        >
+                          <span className="text-white/85 font-medium">{item.label}</span>
+                          <span className="font-bold text-[#F4B92A] tabular-nums">
+                            {formatRate(item.rate!)} MXN
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               )}
-            </button>
+
+              <motion.a
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                href="https://wa.me/528443409914?text=Hola,%20quisiera%20cotizar%20un%20viaje"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center px-4 xl:px-5 py-2 rounded-[10px] bg-brand-primary text-white font-semibold hover:bg-[#3d0075] transition-all duration-150 text-xs xl:text-sm shadow-sm shrink-0"
+              >
+                Cotizar Viaje
+              </motion.a>
+            </div>
+
+            {/* Mobile/Tablet Right: Compact Exchange Rates + Hamburger Icon */}
+            <div className="lg:hidden flex items-center gap-2">
+              {visibleRates.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] bg-[#f7f5f8] border border-[#2C0054]/15 text-[11px] font-bold text-[#2C0054] tabular-nums cursor-pointer"
+                  aria-label="Ver tipos de cambio"
+                >
+                  <DollarSign className="w-3 h-3 text-[#c58c00]" />
+                  {visibleRates.map((item, idx) => (
+                    <span key={item.key} className="inline-flex items-center gap-1">
+                      {idx > 0 && <span className="text-[#2C0054]/25">·</span>}
+                      <span className="text-[#2C0054]/60 text-[10px] font-semibold">
+                        {item.key === 'megatravel' ? 'MT' : 'NF'}
+                      </span>
+                      <span>{formatRate(item.rate!)}</span>
+                    </span>
+                  ))}
+                </button>
+              )}
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="w-9 h-9 rounded-[10px] border border-mist-border text-cinder flex items-center justify-center hover:bg-surface-lift transition cursor-pointer"
+                aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              >
+                {mobileMenuOpen ? (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                )}
+              </button>
+            </div>
 
             {/* DESKTOP MEGA MENU DROPDOWN PANEL */}
             <AnimatePresence>
@@ -484,6 +570,25 @@ export default function Navbar() {
                                 </Link>
                               </div>
                             </div>
+
+                            {/* Cruceros */}
+                            <Link
+                              href="/viajes?categoria=cruceros"
+                              onClick={() => setActiveDropdown(null)}
+                              className="group/item p-3 xl:p-3.5 rounded-[14px] hover:bg-[#2C0054] transition-all duration-150 flex items-start gap-3.5"
+                            >
+                              <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-[12px] bg-[#2C0054]/5 text-[#2C0054] group-hover/item:bg-white group-hover/item:text-[#2C0054] flex items-center justify-center shrink-0 transition-colors mt-0.5">
+                                <Ship className="w-4 h-4 xl:w-5 xl:h-5" />
+                              </div>
+                              <div>
+                                <h5 className="font-heading font-bold text-sm xl:text-[15px] text-[#2C0054] group-hover/item:text-white transition-colors">
+                                  Cruceros
+                                </h5>
+                                <p className="text-xs xl:text-[12.5px] text-smoke group-hover/item:text-white/85 font-normal leading-relaxed transition-colors mt-0.5">
+                                  Caribe, Mediterráneo, Alaska y Europa todo incluido a bordo.
+                                </p>
+                              </div>
+                            </Link>
 
                             {/* Viajes Personalizados */}
                             <Link
@@ -1044,6 +1149,15 @@ export default function Navbar() {
                               </div>
                             </div>
 
+                            {/* Cruceros */}
+                            <Link
+                              href="/viajes?categoria=cruceros"
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="text-xs font-semibold text-[#2C0054] py-1.5 px-2.5 rounded-[8px] hover:bg-white flex items-center gap-2"
+                            >
+                              <Ship className="w-3.5 h-3.5 text-[#2C0054]/70" /> Cruceros
+                            </Link>
+
                             {/* Viajes Personalizados */}
                             <Link
                               href="/contacto?servicio=viaje-personalizado"
@@ -1158,17 +1272,7 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
 
-                {/* 6. Cruceros */}
-                <Link
-                  href="/viajes?categoria=cruceros"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`font-semibold text-sm py-2 px-3 rounded-[10px] border-b border-mist-border/30 transition-all duration-150 ${pathname.includes('categoria=cruceros') ? 'bg-brand-primary text-white' : 'text-cinder hover:bg-brand-primary hover:text-white'
-                    }`}
-                >
-                  Cruceros
-                </Link>
-
-                {/* 7. Bodas y Eventos (Accordion) */}
+                {/* 6. Bodas y Eventos (Accordion) */}
                 <div className="border-b border-mist-border/30 pb-1">
                   <button
                     type="button"
@@ -1242,6 +1346,29 @@ export default function Navbar() {
                   </span>
                 </button>
               </nav>
+
+              {/* Exchange Rates Card inside Mobile Drawer */}
+              {visibleRates.length > 0 && (
+                <div className="rounded-[12px] bg-[#2C0054] p-3.5 text-white">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#F4B92A] mb-2 flex items-center gap-1.5">
+                    <DollarSign className="w-3.5 h-3.5" />
+                    Tipo de Cambio del Día (USD → MXN)
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {visibleRates.map((item) => (
+                      <div
+                        key={item.key}
+                        className="rounded-[10px] bg-white/10 px-3 py-2 flex flex-col"
+                      >
+                        <span className="text-[11px] text-white/75 font-medium">{item.label}</span>
+                        <span className="text-sm font-bold text-[#F4B92A] tabular-nums">
+                          {formatRate(item.rate!)} MXN
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Actions: Cotizar Viaje + Social Bubbles */}
               <div className="flex items-center justify-between pt-2">

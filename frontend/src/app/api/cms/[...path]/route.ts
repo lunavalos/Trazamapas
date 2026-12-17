@@ -13,6 +13,7 @@ const ALLOWED_ROOTS = new Set([
   'trip-operators',
   'trips',
   'documents',
+  'globals',
 ]);
 
 function normalizeSetCookie(cookie: string): string {

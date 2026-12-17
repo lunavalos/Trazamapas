@@ -92,8 +92,19 @@ function ViajesContent({
 
   const resolveValidCategory = (param: string | null) => {
     if (!param) return 'todos';
-    const exists = initialCategories.some((c) => c.value === param);
-    return exists ? param : 'todos';
+    const exact = initialCategories.find((c) => c.value === param);
+    if (exact) return exact.value;
+    // Aliases comunes desde el mega menú (ej. cruceros -> mt-cruceros, nacionales -> mt-mexico)
+    const aliases: Record<string, string[]> = {
+      cruceros: ['mt-cruceros', 'cruceros'],
+      nacionales: ['mt-mexico', 'nacionales', 'mexico'],
+      europa: ['mt-europa', 'europa'],
+      asia: ['mt-asia', 'asia'],
+      caribe: ['mt-caribe', 'caribe'],
+    };
+    const candidates = aliases[param.toLowerCase()] || [`mt-${param.toLowerCase()}`];
+    const matched = initialCategories.find((c) => candidates.includes(c.value.toLowerCase()));
+    return matched ? matched.value : 'todos';
   };
 
   const [activeCategory, setActiveCategory] = useState(() =>
