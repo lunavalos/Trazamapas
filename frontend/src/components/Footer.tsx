@@ -1,10 +1,48 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ShieldCheck, X } from 'lucide-react';
+import { getActiveRntDocument } from '@/lib/payload';
 
 export default function Footer() {
+  const [rntModalOpen, setRntModalOpen] = useState(false);
+  const [rntDoc, setRntDoc] = useState<{ url: string; vigencia: string }>({
+    url: '/images/RNT-trazamapas-2026.pdf',
+    vigencia: '2026',
+  });
+
+  useEffect(() => {
+    getActiveRntDocument().then((doc) => {
+      if (doc?.url) {
+        setRntDoc({
+          url: doc.url,
+          vigencia: doc.vigencia || '2026',
+        });
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (rntModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setRntModalOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [rntModalOpen]);
+
   return (
+    <>
     <footer className="w-full mt-auto font-sans">
       
       {/* Upper Main Footer Container with 80px top/bottom padding and 20px minimum side padding */}
@@ -160,6 +198,17 @@ export default function Footer() {
                     <span>Contacto</span>
                   </Link>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setRntModalOpen(true)}
+                    className="text-smoke hover:text-brand-primary transition-colors inline-flex items-center gap-1.5 group cursor-pointer"
+                    title="Registro Nacional de Turismo"
+                  >
+                    <span className="text-[#F4B92A] font-bold text-xs group-hover:translate-x-0.5 transition-transform">›</span>
+                    <span>RNT (Registro Nacional)</span>
+                  </button>
+                </li>
               </ul>
             </div>
 
@@ -233,5 +282,80 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+
+    {/* RNT (Registro Nacional de Turismo) Modal Popup */}
+    <AnimatePresence>
+      {rntModalOpen && (
+        <div
+          className="fixed inset-0 bg-[#2C0054]/75 backdrop-blur-md z-[100] flex items-center justify-center p-3 sm:p-5"
+          onClick={() => setRntModalOpen(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 15 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-[24px] w-full max-w-4xl h-[90vh] max-h-[850px] shadow-2xl border border-[#2C0054]/15 flex flex-col overflow-hidden relative"
+          >
+            {/* Header */}
+            <div className="bg-white px-5 sm:px-7 py-4 border-b border-[#2C0054]/10 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[12px] bg-[#2C0054] text-[#F4B92A] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-heading font-bold text-base sm:text-lg text-[#2C0054] truncate">
+                      Registro Nacional de Turismo (RNT)
+                    </h3>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#2C0054]/5 text-[#2C0054] border border-[#2C0054]/10 shrink-0">
+                      Constancia Oficial SECTUR
+                    </span>
+                  </div>
+                  <p className="text-xs text-smoke font-normal truncate hidden sm:block">
+                    TrazaMapas • Agencia de Viajes Certificada y Registrada ante el Gobierno de México
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={() => setRntModalOpen(false)}
+                  className="w-9 h-9 rounded-full bg-[#f7f5f8] text-[#2C0054] hover:bg-[#2C0054] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Cerrar modal"
+                >
+                  <X className="w-4.5 h-4.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Body: Embedded PDF */}
+            <div className="flex-1 w-full bg-[#323639] relative overflow-hidden">
+              <iframe
+                src={`${rntDoc.url}#toolbar=1&navpanes=0`}
+                title="Registro Nacional de Turismo - TrazaMapas"
+                className="w-full h-full border-0"
+              />
+            </div>
+
+            {/* Footer */}
+            <div className="bg-[#f7f5f8] px-5 sm:px-7 py-3 border-t border-[#2C0054]/10 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2 text-xs text-smoke font-light text-center sm:text-left">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 inline-block animate-pulse" />
+                <span>Documento oficial con validez nacional vigente para el ejercicio {rntDoc.vigencia}.</span>
+              </div>
+              <button
+                onClick={() => setRntModalOpen(false)}
+                className="w-full sm:w-auto px-5 py-1.5 rounded-[10px] bg-[#2C0054] text-[#F4B92A] hover:bg-black text-xs font-bold transition-colors cursor-pointer"
+              >
+                Cerrar
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }

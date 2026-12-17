@@ -21,12 +21,9 @@ import {
   Plane,
   Route,
   Sliders,
-  ShieldCheck,
   Ship,
-  DollarSign,
-  X
+  DollarSign
 } from 'lucide-react';
-import { getActiveRntDocument } from '@/lib/payload';
 import type { ExchangeRatesPayload } from '@/lib/exchangeRates';
 
 type DropdownKey = 'viajes' | 'disney' | 'universal' | 'bodas' | null;
@@ -35,28 +32,11 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<DropdownKey>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
-  const [rntModalOpen, setRntModalOpen] = useState(false);
-  const [rntDoc, setRntDoc] = useState<{ url: string; vigencia: string }>({
-    url: '/images/RNT-trazamapas-2026.pdf',
-    vigencia: '2026',
-  });
   const [exchangeRates, setExchangeRates] = useState<ExchangeRatesPayload | null>(null);
 
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const navContainerRef = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname();
-
-  // Load active RNT document from Payload CMS if available
-  useEffect(() => {
-    getActiveRntDocument().then((doc) => {
-      if (doc?.url) {
-        setRntDoc({
-          url: doc.url,
-          vigencia: doc.vigencia || '2026',
-        });
-      }
-    });
-  }, []);
 
   // Load live/configured exchange rates (MEGA Travel & Nefertari)
   useEffect(() => {
@@ -74,20 +54,7 @@ export default function Navbar() {
   useEffect(() => {
     setActiveDropdown(null);
     setMobileMenuOpen(false);
-    setRntModalOpen(false);
   }, [pathname]);
-
-  // Lock body scroll when RNT modal is open
-  useEffect(() => {
-    if (rntModalOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [rntModalOpen]);
 
   // Handle outside click & escape key
   useEffect(() => {
@@ -99,7 +66,6 @@ export default function Navbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveDropdown(null);
-        setRntModalOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -272,7 +238,7 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* 8. Contacto */}
+              {/* 7. Contacto */}
               <Link
                 href="/contacto"
                 className={`px-2.5 xl:px-3 py-1.5 rounded-[10px] text-xs xl:text-sm font-semibold transition-all duration-150 ${pathname === '/contacto'
@@ -282,22 +248,6 @@ export default function Navbar() {
               >
                 Contacto
               </Link>
-
-              {/* 9. RNT (Registro Nacional de Turismo) */}
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveDropdown(null);
-                  setRntModalOpen(true);
-                }}
-                className={`px-2.5 xl:px-3 py-1.5 rounded-[10px] text-xs xl:text-sm font-semibold transition-all duration-150 cursor-pointer ${rntModalOpen
-                  ? 'bg-brand-primary text-white'
-                  : 'text-cinder hover:bg-brand-primary hover:text-white'
-                  }`}
-                title="Registro Nacional de Turismo"
-              >
-                RNT
-              </button>
             </nav>
 
             {/* Right End: Exchange Rates Pill + "Cotizar Viaje" button */}
@@ -360,7 +310,7 @@ export default function Navbar() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center px-4 xl:px-5 py-2 rounded-[10px] bg-brand-primary text-white font-semibold hover:bg-[#3d0075] transition-all duration-150 text-xs xl:text-sm shadow-sm shrink-0"
               >
-                Cotizar Viaje
+                Cotizar
               </motion.a>
             </div>
 
@@ -1318,7 +1268,7 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
 
-                {/* 8. Contacto */}
+                {/* 7. Contacto */}
                 <Link
                   href="/contacto"
                   onClick={() => setMobileMenuOpen(false)}
@@ -1327,24 +1277,6 @@ export default function Navbar() {
                 >
                   Contacto
                 </Link>
-
-                {/* 9. RNT */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setRntModalOpen(true);
-                  }}
-                  className="w-full text-left font-semibold text-sm py-2 px-3 rounded-[10px] border-b border-mist-border/30 transition-all duration-150 text-cinder hover:bg-brand-primary hover:text-white flex items-center justify-between cursor-pointer"
-                >
-                  <span className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-brand-primary" />
-                    <span>RNT</span>
-                  </span>
-                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#2C0054]/5 text-[#2C0054]">
-                    Constancia Oficial
-                  </span>
-                </button>
               </nav>
 
               {/* Exchange Rates Card inside Mobile Drawer */}
@@ -1380,7 +1312,7 @@ export default function Navbar() {
                   rel="noopener noreferrer"
                   className="bg-brand-primary text-white text-center font-semibold text-sm py-2.5 px-5 rounded-[10px] flex-1 hover:bg-[#3d0075] transition-all duration-150 shadow-sm mr-3"
                 >
-                  Cotizar Viaje
+                  Cotizar
                 </motion.a>
 
                 {/* Social bubbles in mobile drawer */}
@@ -1513,81 +1445,6 @@ export default function Navbar() {
           </span>
         </motion.a>
       </div>
-
-      {/* RNT (Registro Nacional de Turismo) Modal Popup */}
-      <AnimatePresence>
-        {rntModalOpen && (
-          <div
-            className="fixed inset-0 bg-[#2C0054]/75 backdrop-blur-md z-[100] flex items-center justify-center p-3 sm:p-5"
-            onClick={() => setRntModalOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-[24px] w-full max-w-4xl h-[90vh] max-h-[850px] shadow-2xl border border-[#2C0054]/15 flex flex-col overflow-hidden relative"
-            >
-              {/* Header */}
-              <div className="bg-white px-5 sm:px-7 py-4 border-b border-[#2C0054]/10 flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#2C0054] text-[#F4B92A] flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-heading font-bold text-base sm:text-lg text-[#2C0054] truncate">
-                        Registro Nacional de Turismo (RNT)
-                      </h3>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#2C0054]/5 text-[#2C0054] border border-[#2C0054]/10 shrink-0">
-                        Constancia Oficial SECTUR
-                      </span>
-                    </div>
-                    <p className="text-xs text-smoke font-normal truncate hidden sm:block">
-                      TrazaMapas • Agencia de Viajes Certificada y Registrada ante el Gobierno de México
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Close button */}
-                  <button
-                    onClick={() => setRntModalOpen(false)}
-                    className="w-9 h-9 rounded-full bg-[#f7f5f8] text-[#2C0054] hover:bg-[#2C0054] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                    aria-label="Cerrar modal"
-                  >
-                    <X className="w-4.5 h-4.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Body: Embedded PDF */}
-              <div className="flex-1 w-full bg-[#323639] relative overflow-hidden">
-                <iframe
-                  src={`${rntDoc.url}#toolbar=1&navpanes=0`}
-                  title="Registro Nacional de Turismo - TrazaMapas"
-                  className="w-full h-full border-0"
-                />
-              </div>
-
-              {/* Footer */}
-              <div className="bg-[#f7f5f8] px-5 sm:px-7 py-3 border-t border-[#2C0054]/10 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-2 text-xs text-smoke font-light text-center sm:text-left">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 inline-block animate-pulse" />
-                  <span>Documento oficial con validez nacional vigente para el ejercicio {rntDoc.vigencia}.</span>
-                </div>
-                <button
-                  onClick={() => setRntModalOpen(false)}
-                  className="w-full sm:w-auto px-5 py-1.5 rounded-[10px] bg-[#2C0054] text-[#F4B92A] hover:bg-black text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Cerrar
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </>
   );
 }
