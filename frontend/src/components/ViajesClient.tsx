@@ -23,6 +23,7 @@ import {
   X,
   ArrowRight,
   ChevronDown,
+  Calendar,
 } from 'lucide-react';
 import {
   PayloadTrip,
@@ -31,11 +32,14 @@ import {
   getImageUrl,
 } from '@/lib/payload';
 import type { MegaTravelLiveTrip } from '@/lib/megatravel';
+import type { NefertariLiveTrip } from '@/lib/nefertari';
 
-type CombinedTrip = PayloadTrip | MegaTravelLiveTrip;
+type LiveOperatorTrip = MegaTravelLiveTrip | NefertariLiveTrip;
+type CombinedTrip = PayloadTrip | LiveOperatorTrip;
 
-function isMegaTravelTrip(trip: CombinedTrip): trip is MegaTravelLiveTrip {
-  return (trip as MegaTravelLiveTrip).source === 'megatravel';
+function isLiveOperatorTrip(trip: CombinedTrip): trip is LiveOperatorTrip {
+  const src = (trip as LiveOperatorTrip).source;
+  return src === 'megatravel' || src === 'nefertari';
 }
 
 const ICONS: Record<string, any> = {
@@ -154,9 +158,13 @@ function ViajesContent({
         trip.location,
         trip.shortDesc,
         trip.airline,
-        isMegaTravelTrip(trip) ? trip.mtCode : '',
-        isMegaTravelTrip(trip) ? (trip.cities || []).join(' ') : '',
-        isMegaTravelTrip(trip) ? (trip.countries || []).join(' ') : '',
+        isLiveOperatorTrip(trip) && trip.source === 'megatravel' ? trip.mtCode : '',
+        isLiveOperatorTrip(trip) && trip.source === 'nefertari' ? trip.tourCode : '',
+        isLiveOperatorTrip(trip) && trip.source === 'nefertari'
+          ? (trip.departureMonths || []).join(' ')
+          : '',
+        isLiveOperatorTrip(trip) ? (trip.cities || []).join(' ') : '',
+        isLiveOperatorTrip(trip) ? (trip.countries || []).join(' ') : '',
       ]
         .filter(Boolean)
         .join(' ')
@@ -311,7 +319,14 @@ function ViajesContent({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
             {displayedTrips.map((exp, index) => {
-              if (isMegaTravelTrip(exp)) {
+              if (isLiveOperatorTrip(exp)) {
+                const operatorLabel =
+                  typeof exp.operator === 'object' && exp.operator?.title
+                    ? exp.operator.title
+                    : exp.source === 'nefertari'
+                      ? 'Nefertari'
+                      : 'MEGA Travel';
+
                 return (
                   <motion.article
                     key={exp.id || exp.slug}
@@ -350,9 +365,14 @@ function ViajesContent({
                         )}
 
                         {/* Location overlay */}
-                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center gap-1.5 text-white text-xs font-medium drop-shadow-xs">
-                          <MapPin size={13} className="text-[#F4B92A] shrink-0" />
-                          <span className="truncate">{exp.location}</span>
+                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white text-xs font-medium drop-shadow-xs">
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <MapPin size={13} className="text-[#F4B92A] shrink-0" />
+                            <span className="truncate">{exp.location}</span>
+                          </span>
+                          <span className="shrink-0 rounded-full bg-black/45 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/95 border border-white/15">
+                            {operatorLabel}
+                          </span>
                         </div>
                       </div>
 
@@ -368,12 +388,19 @@ function ViajesContent({
                           </p>
                         )}
 
-                        {exp.airline && (
+                        {exp.airline ? (
                           <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2C0054]/75 bg-[#f7f5f8] px-2.5 py-1 rounded-full self-start">
                             <Plane size={12} className="text-[#F4B92A] shrink-0" />
                             <span className="truncate max-w-[230px]">{exp.airline}</span>
                           </div>
-                        )}
+                        ) : exp.source === 'nefertari' && exp.departureMonths && exp.departureMonths.length > 0 ? (
+                          <div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2C0054]/75 bg-[#f7f5f8] px-2.5 py-1 rounded-full self-start">
+                            <Calendar size={12} className="text-[#F4B92A] shrink-0" />
+                            <span className="truncate max-w-[230px]">
+                              Salidas: {exp.departureMonths.join(', ')}
+                            </span>
+                          </div>
+                        ) : null}
 
                         {/* Price & CTA Footer */}
                         <div className="mt-auto pt-5 mt-5 border-t border-[#2c0054]/10 flex items-end justify-between gap-3">
